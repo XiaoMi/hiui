@@ -19,51 +19,56 @@ export const useAsyncData = <T = Record<string, any>[]>({
         const loadDataLatest = loadDataLatestRef.current
         const validateLatest = validateLatestRef.current
 
-        const resultMayBePromise = isFunction(loadDataLatest)
-          ? loadDataLatest(...args)
-          : loadDataLatest
+        try {
+          const resultMayBePromise = isFunction(loadDataLatest)
+            ? loadDataLatest(...args)
+            : loadDataLatest
 
-        if (isUndefined(resultMayBePromise)) {
-          setStatus('rejected')
-          reject(resultMayBePromise)
-          return
-        }
+          if (isUndefined(resultMayBePromise)) {
+            setStatus('rejected')
+            reject(resultMayBePromise)
+            return
+          }
 
-        if (validateLatest(resultMayBePromise)) {
-          setStatus('fulfilled')
-          resolve(resultMayBePromise)
-          return
-        }
+          if (validateLatest(resultMayBePromise)) {
+            setStatus('fulfilled')
+            resolve(resultMayBePromise)
+            return
+          }
 
-        if (isPromise(resultMayBePromise)) {
-          setStatus('loading')
+          if (isPromise(resultMayBePromise)) {
+            setStatus('loading')
 
-          resultMayBePromise
-            .then((res) => {
-              if (isUndefined(res)) {
+            resultMayBePromise
+              .then((res) => {
+                if (isUndefined(res)) {
+                  setStatus('rejected')
+                  reject(res)
+                  return
+                }
+
+                if (validateLatest(res)) {
+                  setStatus('fulfilled')
+                  resolve(res)
+                  return
+                }
+
                 setStatus('rejected')
                 reject(res)
-                return
-              }
+              })
+              .catch((err) => {
+                setStatus('rejected')
+                reject(err)
+              })
+            return
+          }
 
-              if (validateLatest(res)) {
-                setStatus('fulfilled')
-                resolve(res)
-                return
-              }
-
-              setStatus('rejected')
-              reject(res)
-            })
-            .catch((err) => {
-              setStatus('rejected')
-              reject(err)
-            })
-          return
+          setStatus('rejected')
+          reject(new Error('Invalid Return'))
+        } catch (err) {
+          setStatus('rejected')
+          reject(err)
         }
-
-        setStatus('rejected')
-        reject(new Error('Invalid Return'))
       })
     },
     [loadDataLatestRef, validateLatestRef]
