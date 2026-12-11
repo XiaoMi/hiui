@@ -606,7 +606,12 @@ export const cloneTree = <T extends BaseTreeNode>(tree: T[]) => {
 }
 
 export const isLeaf = <T extends BaseTreeNode>(treeNode: T) => {
-  return !Array.isArray(treeNode.children) || treeNode.isLeaf
+  // 空子节点数组是叶子节点，显式 isLeaf: false 保留待加载分支。
+  return (
+    !Array.isArray(treeNode.children) ||
+    treeNode.isLeaf ||
+    (treeNode.children.length === 0 && treeNode.isLeaf !== false)
+  )
 }
 
 /**
@@ -616,7 +621,7 @@ export const getLeafChildren = <T extends BaseTreeNode>(treeNode: T) => {
   const leafNodes: T[] = []
 
   const dig = (node: BaseTreeNode) => {
-    if (node.children) {
+    if (node.children && (node.children.length > 0 || node.isLeaf === false)) {
       node.children.forEach((subNode) => {
         dig(subNode)
       })
