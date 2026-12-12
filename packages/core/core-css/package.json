@@ -14,16 +14,12 @@
     "lib",
     "index.scss"
   ],
-  "main": "lib/cjs/index.js",
-  "module": "lib/esm/index.js",
-  "types": "lib/types/index.d.ts",
-  "typings": "lib/types/index.d.ts",
+  "main": "index.scss",
+  "sass": "index.scss",
   "exports": {
-    ".": {
-      "types": "./lib/types/index.d.ts",
-      "require": "./lib/cjs/index.js",
-      "default": "./lib/esm/index.js"
-    }
+    ".": "./index.scss",
+    "./index.scss": "./index.scss",
+    "./lib/*": "./lib/*"
   },
   "publishConfig": {
     "access": "public"
