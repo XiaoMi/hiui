@@ -16,7 +16,7 @@ export const useFocus = (
       let index: number
 
       if (
-        initialFocusedId &&
+        initialFocusedId !== undefined &&
         (index = transitionData.findIndex(({ id }) => id === initialFocusedId)) !== -1
       ) {
         return index
