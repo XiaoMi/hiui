@@ -35,6 +35,8 @@ export function useUncontrolledState<T>(
       if (stateIsEqualLatest(nextState, state)) return
 
       if (uncontrolled) {
+        // Compose updates before React renders the next uncontrolled state.
+        stateLatestRef.current = nextState
         setInternalState(nextState)
       }
       onChangeLatest(nextState, ...args)
